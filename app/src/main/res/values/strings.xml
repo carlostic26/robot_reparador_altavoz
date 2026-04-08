@@ -1,9 +1,17 @@
 <resources>
-    <string name="app_name">Robot Altavoz</string>
-    <string name="btn_continuar">Continuar</string>
-    <string name="txt_demostracion">(Demostración)</string>
+<string name="app_name">Limpiador Altavoz</string>
+<string name="continue_text">Continuar</string>
+<string name="txt_demostracion">(Demostración)</string>
+<string name="cargando">Cargando contenido...</string>
+<string name="app_name_short">Limp. Altavoz</string>
+<string name="cleaner_title">Activar Limpieza</string>
+<string name="cleaner_subtitle">Selecciona un tiempo de limpieza</string>
+<string name="btn_continue">Continuar</string>
+<string name="cleaning_option_icon">Icono de opción de limpieza</string>
+<string name="bannerAd">ca-app-pub-3940256099942544/9214589741</string>
 
-    <!-- <string name="bannerAd">ca-app-pub-3940256099942544/9214589741</string> -->
+<string name="tutorial_instructions_title">Instrucciones</string>
+<string name="tutorial_instructions_text">Presiona los botones dependiendo del tiempo estimado y sacude tu teléfono verticalmente hasta que el sonido termine por completo. \n\nSube todo el volumen en tu dispositivo y repite el proceso las veces que sean necesarias.</string>
+<string name="tutorial_gif_description">Animación que muestra cómo limpiar el altavoz</string>
 
-    <string name="bannerAd">ca-app-pub-4336409771912215/9219264252</string>
 </resources>

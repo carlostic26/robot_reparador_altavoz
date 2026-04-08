@@ -6,13 +6,21 @@
     <color name="teal_200">#FF018786</color>
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
     <color name="colorDarkBackground">#333333</color>
+    <color name="colorBlueBackground">#3bb9fa</color>
+    <color name="colorBlueCardBackground">#259CDA</color>
     <color name="colorCardView">#4C4C4C</color>
     <color name="colorProgressBar">#FF018786</color>
     <color name="colorButtonEnabled">#FF018786</color>
     <color name="colorButtonDisabled">#A0A0A0</color>
     <color name="colorLightSkyBlue">#87CEFA</color>
     <color name="colorAquamarine">#0080A1</color>
-
+    <color name="primaryBlue">#3F51B5</color>
+    <color name="darkBlueGradientEnd">#2196F3</color>
+    <color name="white">#FFFFFF</color>
+    <color name="whiteTransparent">#99FFFFFF</color>
+    <color name="cardBackground">#4F67B9</color>
+    <color name="activeCardBackground">#6A1B9A</color>
+    <color name="activeCardStroke">#E040FB</color>
+    <color name="disabledButtonTint">#B0BEC5</color>
 </resources>
