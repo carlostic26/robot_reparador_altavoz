@@ -8,7 +8,6 @@
 <string name="cleaner_subtitle">Selecciona un tiempo de limpieza</string>
 <string name="btn_continue">Continuar</string>
 <string name="cleaning_option_icon">Icono de opción de limpieza</string>
-<string name="bannerAd">ca-app-pub-3940256099942544/9214589741</string>
 
 <string name="tutorial_instructions_title">Instrucciones</string>
 <string name="tutorial_instructions_text">Presiona los botones dependiendo del tiempo estimado y sacude tu teléfono verticalmente hasta que el sonido termine por completo. \n\nSube todo el volumen en tu dispositivo y repite el proceso las veces que sean necesarias.</string>

@@ -1,15 +1,16 @@
 package com.robotlimpiadorsonido.blogspot.screens.adapter
 
-import android.graphics.PorterDuff // Importar
-import android.graphics.PorterDuffColorFilter // Importar
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
+import android.graphics.PorterDuff
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import com.robotlimpiadorsonido.blogspot.R
 import com.robotlimpiadorsonido.blogspot.databinding.ItemCleaningOptionBinding
 import com.robotlimpiadorsonido.blogspot.screens.CleaningOption
-import com.google.android.material.card.MaterialCardView
-import androidx.core.content.ContextCompat
 
 class CleaningOptionsAdapter(
     private val options: List<CleaningOption>,
@@ -49,28 +50,36 @@ class CleaningOptionsAdapter(
         fun bind(option: CleaningOption, isActive: Boolean) {
             binding.durationTextView.text = option.durationText
             binding.iconImageView.setImageResource(R.drawable.icon)
-
-            // --- CORRECCIÓN AQUÍ ---
-            // Opción 1 (más simple y general): Usar setColorFilter
             val whiteColor = ContextCompat.getColor(binding.root.context, android.R.color.white)
             binding.iconImageView.setColorFilter(whiteColor, PorterDuff.Mode.SRC_IN)
 
-            // Opción 2 (más moderna para VectorDrawables): Usar setImageTintList
-            // Requiere AndroidX y es mejor si tus iconos son VectorDrawables
-            /*
-            val whiteColorStateList = ColorStateList.valueOf(ContextCompat.getColor(binding.root.context, android.R.color.white))
-            binding.iconImageView.imageTintList = whiteColorStateList
-            */
-
-
-            // Cambiar la apariencia si la tarjeta está activa
             val cardView = binding.root as MaterialCardView
+            val activeColor = ContextCompat.getColor(cardView.context, R.color.activeCardBackground)
+            val inactiveColor = ContextCompat.getColor(cardView.context, R.color.cardBackground)
+            val activeStroke = ContextCompat.getColor(cardView.context, R.color.activeCardStroke)
+            val inactiveStroke = ContextCompat.getColor(cardView.context, R.color.whiteTransparent)
+
             if (isActive) {
-                cardView.setCardBackgroundColor(ContextCompat.getColor(cardView.context, R.color.activeCardBackground))
-                cardView.strokeColor = ContextCompat.getColor(cardView.context, R.color.activeCardStroke)
+                cardView.setCardBackgroundColor(activeColor)
+                cardView.strokeColor = activeStroke
             } else {
-                cardView.setCardBackgroundColor(ContextCompat.getColor(cardView.context, R.color.cardBackground))
-                cardView.strokeColor = ContextCompat.getColor(cardView.context, R.color.whiteTransparent)
+                // transición suave de morado → azul
+                val currentColor = (cardView.cardBackgroundColor?.defaultColor ?: inactiveColor)
+                if (currentColor != inactiveColor) {
+                    ValueAnimator.ofObject(ArgbEvaluator(), currentColor, inactiveColor).apply {
+                        duration = 500
+                        addUpdateListener { cardView.setCardBackgroundColor(it.animatedValue as Int) }
+                        start()
+                    }
+                    ValueAnimator.ofObject(ArgbEvaluator(), activeStroke, inactiveStroke).apply {
+                        duration = 500
+                        addUpdateListener { cardView.strokeColor = it.animatedValue as Int }
+                        start()
+                    }
+                } else {
+                    cardView.setCardBackgroundColor(inactiveColor)
+                    cardView.strokeColor = inactiveStroke
+                }
             }
 
             option.mediaPlayer.setOnCompletionListener {
