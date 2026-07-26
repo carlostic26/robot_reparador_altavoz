@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace 'com.robotlimpiadorsonido.blogspot'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.robotlimpiadorsonido.blogspot"
         minSdk 25
-        targetSdk 35
-        versionCode 9
-        versionName "1.9"
+        targetSdk 36
+        versionCode 10
+        versionName "1.10"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
