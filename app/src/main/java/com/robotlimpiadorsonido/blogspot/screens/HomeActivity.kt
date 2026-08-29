@@ -7,10 +7,19 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback // <--- Importar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
-import com.google.android.gms.ads.*
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.robotlimpiadorsonido.blogspot.ads.Ads
 import com.robotlimpiadorsonido.blogspot.R
 import com.robotlimpiadorsonido.blogspot.databinding.ActivityHomeBinding
 import com.robotlimpiadorsonido.blogspot.screens.adapter.CleaningOptionsAdapter
+import kotlin.concurrent.thread
 
 class HomeActivity : AppCompatActivity() {
 
@@ -89,10 +98,20 @@ class HomeActivity : AppCompatActivity() {
     */
 
     private fun loadBanner() {
-        MobileAds.initialize(this) {}
         bannerAd = binding.bannerAdViewTutorial
-        val adRequest = AdRequest.Builder().build()
-        bannerAd.loadAd(adRequest)
+        thread {
+            MobileAds.initialize(this@HomeActivity, InitializationConfig.Builder(Ads.instance.appId).build()) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        val bannerAdRequest = BannerAdRequest.Builder(Ads.instance.banner, AdSize.BANNER).build()
+                        bannerAd.loadAd(bannerAdRequest, object : AdLoadCallback<BannerAd> {
+                            override fun onAdLoaded(ad: BannerAd) {}
+                            override fun onAdFailedToLoad(adError: LoadAdError) {}
+                        })
+                    }
+                }
+            }
+        }
     }
 
     private fun stopAllMediaPlayers() {

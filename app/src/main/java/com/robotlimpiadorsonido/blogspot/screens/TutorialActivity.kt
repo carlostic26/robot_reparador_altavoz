@@ -7,8 +7,13 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.appcompat.widget.Toolbar
 import com.bumptech.glide.Glide
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.robotlimpiadorsonido.blogspot.ads.Ads
 import com.robotlimpiadorsonido.blogspot.R
 
 class TutorialActivity : AppCompatActivity() {
@@ -58,8 +63,11 @@ class TutorialActivity : AppCompatActivity() {
 
     private fun loadBanner() {
         bannerAd = findViewById(R.id.bannerAdViewTutorial)
-        val adRequest = AdRequest.Builder().build()
-        bannerAd.loadAd(adRequest)
+        val bannerAdRequest = BannerAdRequest.Builder(Ads.instance.banner, AdSize.BANNER).build()
+        bannerAd.loadAd(bannerAdRequest, object : AdLoadCallback<BannerAd> {
+            override fun onAdLoaded(ad: BannerAd) {}
+            override fun onAdFailedToLoad(adError: LoadAdError) {}
+        })
     }
 
     private fun continueToNextActivity() {
@@ -68,4 +76,10 @@ class TutorialActivity : AppCompatActivity() {
         finish()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::bannerAd.isInitialized) {
+            bannerAd.destroy()
+        }
+    }
 }

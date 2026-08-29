@@ -5,14 +5,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 import com.robotlimpiadorsonido.blogspot.ads.Ads
 import com.robotlimpiadorsonido.blogspot.screens.CleanerFragment
 import com.robotlimpiadorsonido.blogspot.screens.LoadingFragment
 import com.robotlimpiadorsonido.blogspot.screens.TutorialFragment
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,13 +38,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        MobileAds.initialize(this) {}
         bannerAd = AdView(this)
-        bannerAd.setAdSize(AdSize.BANNER)
-        bannerAd.adUnitId = Ads.instance.banner
         val container = findViewById<android.widget.FrameLayout>(R.id.bannerContainer)
         container.addView(bannerAd)
-        bannerAd.loadAd(AdRequest.Builder().build())
+
+        thread {
+            MobileAds.initialize(this@MainActivity, InitializationConfig.Builder(Ads.instance.appId).build()) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        val bannerAdRequest = BannerAdRequest.Builder(Ads.instance.banner, AdSize.BANNER).build()
+                        bannerAd.loadAd(bannerAdRequest, object : AdLoadCallback<BannerAd> {
+                            override fun onAdLoaded(ad: BannerAd) {}
+                            override fun onAdFailedToLoad(adError: LoadAdError) {}
+                        })
+                    }
+                }
+            }
+        }
     }
 
     override fun onDestroy() {

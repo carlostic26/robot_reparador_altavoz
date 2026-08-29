@@ -15,12 +15,11 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
 import com.robotlimpiadorsonido.blogspot.R
 import com.robotlimpiadorsonido.blogspot.ads.Ads
 import com.robotlimpiadorsonido.blogspot.screens.adapter.CleaningOptionsAdapter
@@ -88,14 +87,14 @@ class CleanerFragment : Fragment() {
         val activity = activity ?: return
         val ad = rewardedAd
         if (ad != null) {
-            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            ad.adEventCallback = object : RewardedAdEventCallback {
                 override fun onAdDismissedFullScreenContent() {
                     // reproducir CUANDO el usuario cierra el anuncio
                     rewardedAd = null
                     loadRewardedAd()
                     playSound(option)
                 }
-                override fun onAdFailedToShowFullScreenContent(e: AdError) {
+                override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                     rewardedAd = null
                     loadRewardedAd()
                     playSound(option)
@@ -151,11 +150,11 @@ class CleanerFragment : Fragment() {
     }
 
     private fun loadRewardedAd() {
-        RewardedAd.load(requireContext(), Ads.instance.rewarded, AdRequest.Builder().build(),
-            object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { rewardedAd = null }
-            })
+        val adRequest = AdRequest.Builder(Ads.instance.rewarded).build()
+        RewardedAd.load(adRequest, object : AdLoadCallback<RewardedAd> {
+            override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
+            override fun onAdFailedToLoad(adError: LoadAdError) { rewardedAd = null }
+        })
     }
 
     private fun initMediaPlayers() {

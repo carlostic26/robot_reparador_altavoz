@@ -9,10 +9,17 @@ import android.widget.TextView
 import android.media.MediaPlayer
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.robotlimpiadorsonido.blogspot.ads.Ads
 import com.robotlimpiadorsonido.blogspot.R
+import kotlin.concurrent.thread
 
 class LoadingScreenActivity : AppCompatActivity() {
 
@@ -57,9 +64,20 @@ class LoadingScreenActivity : AppCompatActivity() {
     }
 
     private fun loadBanner() {
-        MobileAds.initialize(this) {}
         bannerAd = findViewById(R.id.bannerAdView)
-        bannerAd.loadAd(AdRequest.Builder().build())
+        thread {
+            MobileAds.initialize(this@LoadingScreenActivity, InitializationConfig.Builder(Ads.instance.appId).build()) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        val bannerAdRequest = BannerAdRequest.Builder(Ads.instance.banner, AdSize.BANNER).build()
+                        bannerAd.loadAd(bannerAdRequest, object : AdLoadCallback<BannerAd> {
+                            override fun onAdLoaded(ad: BannerAd) {}
+                            override fun onAdFailedToLoad(adError: LoadAdError) {}
+                        })
+                    }
+                }
+            }
+        }
     }
 
     private fun setupButtonListener() {

@@ -7,7 +7,7 @@ class Ads {
   }
 
   // Prod
-  
+  val appId: String = "ca-app-pub-4336409771912215~5123789343"
   val banner: String = "ca-app-pub-4336409771912215/9219264252"
   val interstitial: String = "ca-app-pub-4336409771912215/3583794199"
   // val openApp: String = "ca-app-pub-4336409771912215/4138844889" // no se usa
