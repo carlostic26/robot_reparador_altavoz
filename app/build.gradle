@@ -3,6 +3,19 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def envFile = rootProject.file(".env")
+def envProps = new Properties()
+if (envFile.exists()) {
+    envFile.withReader('UTF-8') { reader ->
+        envProps.load(reader)
+    }
+}
+
+def admobAppId = envProps.getProperty('ADMOB_APP_ID', 'ca-app-pub-4336409771912215~5123789343')
+def admobBannerId = envProps.getProperty('ADMOB_BANNER_ID', 'ca-app-pub-4336409771912215/9219264252')
+def admobInterstitialId = envProps.getProperty('ADMOB_INTERSTITIAL_ID', 'ca-app-pub-4336409771912215/3583794199')
+def admobRewardedId = envProps.getProperty('ADMOB_REWARDED_ID', 'ca-app-pub-4336409771912215/6965617800')
+
 android {
     namespace 'com.robotlimpiadorsonido.blogspot'
     compileSdk 36
@@ -15,6 +28,12 @@ android {
         versionName "1.10"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders = [admobAppId: admobAppId]
+        buildConfigField "String", "ADMOB_APP_ID", "\"${admobAppId}\""
+        buildConfigField "String", "ADMOB_BANNER_ID", "\"${admobBannerId}\""
+        buildConfigField "String", "ADMOB_INTERSTITIAL_ID", "\"${admobInterstitialId}\""
+        buildConfigField "String", "ADMOB_REWARDED_ID", "\"${admobRewardedId}\""
 
         ndk {
             abiFilters "armeabi-v7a", "arm64-v8a"
@@ -30,6 +49,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 
     compileOptions {

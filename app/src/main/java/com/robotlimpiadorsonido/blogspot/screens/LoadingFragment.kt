@@ -55,7 +55,8 @@ class LoadingFragment : Fragment() {
                 loadingText.text = "Completado"
                 mediaPlayer.start()
                 continueButton.isEnabled = true
-                continueButton.backgroundTintList = ContextCompat.getColorStateList(requireContext(), android.R.color.white)
+                continueButton.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.royalBlue)
+                continueButton.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.white))
             }
         }.start()
     }

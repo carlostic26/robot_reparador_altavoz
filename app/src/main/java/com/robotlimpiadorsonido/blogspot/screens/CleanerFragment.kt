@@ -3,6 +3,8 @@ package com.robotlimpiadorsonido.blogspot.screens
 import android.content.Context
 import android.media.MediaPlayer
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,9 +33,11 @@ class CleanerFragment : Fragment() {
     private val cleaningOptionsData = mutableListOf<CleaningOption>()
     private var rewardedAd: RewardedAd? = null
     private var soundDialog: AlertDialog? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var soundAutoCloseRunnable: Runnable? = null
 
     private val PREFS = "cleaner_prefs"
-    private val KEY_FIRST_SESSION = "first_session_used"
+    private val KEY_TWO_SEC_COUNT = "two_sec_play_count"
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_cleaner, container, false)
@@ -53,21 +57,23 @@ class CleanerFragment : Fragment() {
         }
 
         view.findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
+            dismissSoundDialog()
             requireActivity().findViewById<ViewPager2>(R.id.viewPager).currentItem = 1
         }
     }
 
     private fun handleOptionClick(index: Int, option: CleaningOption) {
-        val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val isShortSound = index <= 3 // 2seg, 5seg, 7seg, 10seg
-        val firstSessionFree = !prefs.getBoolean(KEY_FIRST_SESSION, false)
-
-        if (isShortSound && firstSessionFree) {
-            prefs.edit().putBoolean(KEY_FIRST_SESSION, true).apply()
-            playSound(option)
-        } else {
-            showRewardedDialog(option)
+        val isTwoSec = index == 0 || option.durationText.contains("2 seg")
+        if (isTwoSec) {
+            val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val count = prefs.getInt(KEY_TWO_SEC_COUNT, 0)
+            if (count < 3) {
+                prefs.edit().putInt(KEY_TWO_SEC_COUNT, count + 1).apply()
+                playSound(option)
+                return
+            }
         }
+        showRewardedDialog(option)
     }
 
     private fun showRewardedDialog(option: CleaningOption) {
@@ -84,7 +90,7 @@ class CleanerFragment : Fragment() {
     }
 
     private fun showRewardedAd(option: CleaningOption) {
-        val activity = activity ?: return
+        val act = activity ?: return
         val ad = rewardedAd
         if (ad != null) {
             ad.adEventCallback = object : RewardedAdEventCallback {
@@ -92,15 +98,23 @@ class CleanerFragment : Fragment() {
                     // reproducir CUANDO el usuario cierra el anuncio
                     rewardedAd = null
                     loadRewardedAd()
-                    playSound(option)
+                    act.runOnUiThread {
+                        if (isAdded && !act.isFinishing && !act.isDestroyed) {
+                            playSound(option)
+                        }
+                    }
                 }
                 override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                     rewardedAd = null
                     loadRewardedAd()
-                    playSound(option)
+                    act.runOnUiThread {
+                        if (isAdded && !act.isFinishing && !act.isDestroyed) {
+                            playSound(option)
+                        }
+                    }
                 }
             }
-            ad.show(activity) { /* recompensa otorgada — no necesitamos acción aquí */ }
+            ad.show(act) { /* recompensa otorgada — no necesitamos acción aquí */ }
             rewardedAd = null
         } else {
             playSound(option)
@@ -109,51 +123,115 @@ class CleanerFragment : Fragment() {
     }
 
     private fun playSound(option: CleaningOption) {
-        stopAllMediaPlayers()
-        option.mediaPlayer.seekTo(0)
-        option.mediaPlayer.start()
-        showSoundDialog(option)
+        val act = activity ?: return
+        if (act.isFinishing || act.isDestroyed || !isAdded) return
+
+        dismissSoundDialog()
+
+        val durationMs = when {
+            option.durationText.contains("2 seg") -> 2_000L
+            option.durationText.contains("5 seg") -> 5_000L
+            option.durationText.contains("7 seg") -> 7_000L
+            option.durationText.contains("10 seg") -> 10_000L
+            option.durationText.contains("25 seg") -> 25_000L
+            option.durationText.contains("50 seg") -> 50_000L
+            option.durationText.contains("1 min") -> 60_000L
+            option.durationText.contains("3 min") -> 180_000L
+            option.durationText.contains("5 min") -> 300_000L
+            option.mediaPlayer.duration > 0 -> option.mediaPlayer.duration.toLong()
+            else -> 2_000L
+        }
 
         option.mediaPlayer.setOnCompletionListener {
-            soundDialog?.dismiss()
-            soundDialog = null
+            mainHandler.post {
+                dismissSoundDialog()
+            }
         }
+
+        try {
+            option.mediaPlayer.seekTo(0)
+            option.mediaPlayer.start()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        showSoundDialog()
+
+        val autoClose = Runnable {
+            dismissSoundDialog()
+        }
+        soundAutoCloseRunnable = autoClose
+        mainHandler.postDelayed(autoClose, durationMs)
     }
 
-    private fun showSoundDialog(option: CleaningOption) {
-        soundDialog?.dismiss()
+    private fun dismissSoundDialog() {
+        soundAutoCloseRunnable?.let { mainHandler.removeCallbacks(it) }
+        soundAutoCloseRunnable = null
+        stopAllMediaPlayers()
+        if (soundDialog?.isShowing == true) {
+            try {
+                soundDialog?.dismiss()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        soundDialog = null
+    }
 
-        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_sound_playing, null)
+    private fun showSoundDialog() {
+        val ctx = context ?: return
+        val act = activity ?: return
+        if (act.isFinishing || act.isDestroyed || !isAdded) return
+
+        if (soundDialog?.isShowing == true) {
+            try {
+                soundDialog?.dismiss()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        val dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_sound_playing, null)
 
         // Animar barras con delays escalonados
         val barIds = listOf(R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5, R.id.bar6, R.id.bar7)
         val delays = listOf(0L, 100L, 200L, 80L, 160L, 50L, 130L)
         barIds.forEachIndexed { i, id ->
-            val anim = AnimationUtils.loadAnimation(requireContext(), R.anim.wave_bar)
+            val anim = AnimationUtils.loadAnimation(ctx, R.anim.wave_bar)
             anim.startOffset = delays[i]
             dialogView.findViewById<View>(id).startAnimation(anim)
         }
 
         dialogView.findViewById<Button>(R.id.btnStopSound).setOnClickListener {
-            stopAllMediaPlayers()
-            soundDialog?.dismiss()
-            soundDialog = null
+            dismissSoundDialog()
         }
 
-        soundDialog = AlertDialog.Builder(requireContext())
+        soundDialog = AlertDialog.Builder(ctx)
             .setView(dialogView)
             .setCancelable(false)
             .create()
 
         soundDialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        soundDialog?.show()
+        try {
+            soundDialog?.show()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun loadRewardedAd() {
         val adRequest = AdRequest.Builder(Ads.instance.rewarded).build()
         RewardedAd.load(adRequest, object : AdLoadCallback<RewardedAd> {
-            override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
-            override fun onAdFailedToLoad(adError: LoadAdError) { rewardedAd = null }
+            override fun onAdLoaded(ad: RewardedAd) {
+                activity?.runOnUiThread {
+                    rewardedAd = ad
+                }
+            }
+            override fun onAdFailedToLoad(adError: LoadAdError) {
+                activity?.runOnUiThread {
+                    rewardedAd = null
+                }
+            }
         })
     }
 
@@ -196,8 +274,7 @@ class CleanerFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        soundDialog?.dismiss()
-        soundDialog = null
+        dismissSoundDialog()
         mediaPlayers.forEach { it.release() }
         rewardedAd = null
     }

@@ -93,7 +93,7 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:src="@drawable/ic_arrow_forward"
-        android:background="@drawable/circle_dark_button"
+        android:background="@drawable/circle_royal_blue_button"
         android:contentDescription="Continuar"
         android:scaleType="centerInside"
         android:padding="16dp"

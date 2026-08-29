@@ -23,4 +23,6 @@
     <color name="activeCardBackground">#6A1B9A</color>
     <color name="activeCardStroke">#E040FB</color>
     <color name="disabledButtonTint">#B0BEC5</color>
+    <color name="royalBlue">#4169E1</color>
+    <color name="royalBlueDark">#27408B</color>
 </resources>

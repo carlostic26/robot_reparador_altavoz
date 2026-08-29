@@ -78,7 +78,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Detener"
-        android:textColor="@color/primaryBlue"
+        android:textColor="@color/royalBlue"
         android:backgroundTint="@android:color/white"
         android:paddingStart="32dp"
         android:paddingEnd="32dp"
